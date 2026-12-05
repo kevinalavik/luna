@@ -34,12 +34,15 @@ uint64_t kernel_virt = 0;
 #define PAGE_OFFSET(va) ((va) & 0xFFFULL)
 
 void* page_alloc() {
-    void* ptr = (void*)(virt_to_phys(
-        early_alloc(PAGE_SIZE))); // idk why i was stupid and made early_alloc return HHDM values...
+    void* virt = early_alloc(PAGE_SIZE);
+    void* ptr = NULL;
+    if (virt)
+        ptr = (void*)(virt_to_phys(
+            virt)); // idk why i was stupid and made early_alloc return HHDM values...
     if (ptr)
         return ptr;
 
-    ptr = (void*)page_to_phys(page_alloc(1));
+    ptr = (void*)page_to_phys(alloc_pages(0));
     if (ptr)
         return ptr;
 

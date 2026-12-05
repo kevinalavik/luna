@@ -79,7 +79,9 @@ override CPPFLAGS := \
     -I third_party/limine-protocol/include \
     -I third_party/flanterm/src \
     -I third_party/nanoprintf \
+    -I third_party/uACPI/include \
     -isystem third_party/freestanding-c-hdrs-gnu/$(ARCH)/include \
+    -DUACPI_BAREBONES_MODE \
     $(CPPFLAGS) \
     -MMD \
     -MP
@@ -171,7 +173,7 @@ endif
 
 SRC := lib sys dev mm
 
-override SRCFILES := $(shell find -L $(SRC) third_party/cc-runtime/src third_party/flanterm/src -type f 2>/dev/null | LC_ALL=C sort)
+override SRCFILES := $(shell find -L $(SRC) third_party/cc-runtime/src third_party/flanterm/src third_party/uACPI/source -type f 2>/dev/null | LC_ALL=C sort)
 override SRCFILES += $(shell find -L arch/$(ARCH) -type f \( -name '*.c' -o -name '*.S' -o -name '*.asm' \) 2>/dev/null | LC_ALL=C sort)
 override CFILES := $(filter %.c,$(SRCFILES))
 override ASFILES := $(filter %.S,$(SRCFILES))

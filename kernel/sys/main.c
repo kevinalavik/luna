@@ -14,6 +14,7 @@
 #include <vmemmap.h>
 #include <page.h>
 #include <pmm.h>
+#include <acpi.h>
 
 __attribute__((used, section(".limine_requests"))) static volatile uint64_t limine_base_revision[] =
     LIMINE_BASE_REVISION(6);
@@ -48,6 +49,8 @@ void kmain(void) {
     vmemmap_init();
     mp_init();
     pmm_init();
+
+    acpi_init();
 
     halt();
 }

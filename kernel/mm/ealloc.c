@@ -97,7 +97,7 @@ void* early_alloc(size_t bytes) {
     }
     spinlock_release(&lock);
 
-    if (!ret)
+    if (!ret && !disabled)
         printf("ealloc: allocation failed (%llu bytes)\n", bytes);
 
     return ret;
