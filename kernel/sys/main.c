@@ -15,6 +15,7 @@
 #include <page.h>
 #include <pmm.h>
 #include <acpi.h>
+#include <madt.h>
 
 __attribute__((used, section(".limine_requests"))) static volatile uint64_t limine_base_revision[] =
     LIMINE_BASE_REVISION(6);
@@ -51,6 +52,7 @@ void kmain(void) {
     pmm_init();
 
     acpi_init();
+    madt_init();
 
     halt();
 }

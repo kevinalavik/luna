@@ -44,10 +44,11 @@ void uacpi_kernel_log(uacpi_log_level lvl, const uacpi_char* msg) {
 }
 
 void acpi_init(void) {
-    uint8_t temp[1024];
-    uacpi_status ret = uacpi_setup_early_table_access(&temp, 1024);
+    void* tmp = phys_to_virt((uint64_t)page_to_phys(alloc_pages(0)));
+    uacpi_status ret = uacpi_setup_early_table_access(tmp, PAGE_SIZE);
     if (uacpi_unlikely_error(ret)) {
         printf("boot: Failed to setup uACPI early_table_access: %s\n", uacpi_status_to_string(ret));
         halt();
     }
+    free_pages(phys_to_page(virt_to_phys(tmp)), 0);
 }
