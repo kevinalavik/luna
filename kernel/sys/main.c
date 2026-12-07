@@ -36,7 +36,9 @@ void kmain(void) {
 
     console_t* kcon = kcon_init();
     console_set_current(kcon);
-    printf("boot: Luna kernel \033[95m<3\033[0m v0.1.0\n");
+    for (int i = 0; i < get_cpu_count(); i++)
+        printf("\033[95m<3\033[0m ");
+    printf("\nboot: Luna kernel v0.1.0\n");
     cpu_early_init();
     interrupt_init();
 
