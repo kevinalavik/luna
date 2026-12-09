@@ -24,7 +24,7 @@ typedef struct ealloc_region {
 static ealloc_region_t regions[EALLOC_MAX_REGIONS];
 static size_t region_count;
 static bool disabled;
-static spinlock_t lock = {0};
+static spinlock_t lock = { .l = ATOMIC_FLAG_INIT };
 
 void ealloc_init(void) {
     mem_init();

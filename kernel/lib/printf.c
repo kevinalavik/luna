@@ -14,9 +14,11 @@
 #define NANOPRINTF_IMPLEMENTATION
 #include <nanoprintf.h>
 
-static spinlock_t lock = {0};
+static spinlock_t lock = { .l = ATOMIC_FLAG_INIT };
 
-void putc(int c, void*) {
+void putc(int c, void* ctx) {
+    (void)ctx;
+
     if (c == '\n')
         putc('\r', NULL);
     const uint8_t s[] = {(uint8_t)c};
