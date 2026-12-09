@@ -24,3 +24,22 @@ static inline uint64_t read_cr3(void) {
 static inline void invlpg(uint64_t virt) {
     __asm__ volatile("invlpg (%0)" ::"r"(virt) : "memory");
 }
+
+static inline uint64_t read_cr2(void) {
+    uint64_t v;
+    __asm__ volatile("mov %%cr2, %0" : "=r"(v));
+    return v;
+}
+
+#define RFLAGS_IF (1UL << 9)
+
+static inline uint64_t irq_save(void) {
+    uint64_t flags;
+    __asm__ volatile("pushfq; popq %0; cli" : "=r"(flags)::"memory");
+    return flags;
+}
+
+static inline void irq_restore(uint64_t flags) {
+    if (flags & RFLAGS_IF)
+        __asm__ volatile("sti" ::: "memory");
+}

@@ -19,5 +19,3 @@ static inline cpu_t* current_cpu(void) {
     __asm__ volatile("mov %%gs:0, %0" : "=r"(c));
     return c;
 }
-
-int get_cpu_count(void);

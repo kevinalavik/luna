@@ -14,6 +14,7 @@
 #include <vmemmap.h>
 #include <page.h>
 #include <pmm.h>
+#include <paging.h>
 #include <acpi.h>
 #include <madt.h>
 
@@ -36,14 +37,12 @@ void kmain(void) {
 
     console_t* kcon = kcon_init();
     console_set_current(kcon);
-    for (int i = 0; i < get_cpu_count(); i++)
-        printf("\033[95m<3\033[0m ");
-    printf("\nboot: Luna kernel v0.1.0\n");
+    printf("boot: Luna kernel \033[95m<3\033[0m v0.1.0\n");
     cpu_early_init();
     interrupt_init();
 
     ealloc_init();
-    void* a = early_alloc(1); // waste a single page for testing :^)
+    void* a = early_alloc_aligned(PAGE_SIZE, PAGE_SIZE); // waste a single page for testing :^)
     if (!a) {
         printf("boot: ealloc is broken :(\n");
         halt();

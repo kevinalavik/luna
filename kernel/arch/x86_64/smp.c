@@ -57,14 +57,6 @@ void cpu_init(struct limine_mp_info* mp_info) {
     halt();
 }
 
-// used pre SMP init
-int get_cpu_count(void) {
-    if (!mp_request.response)
-        return -1;
-    else
-        return mp_request.response->cpu_count;
-}
-
 void smp_init() {
     if (!mp_request.response) {
         printf("smp: Failed to get mp_request\n");

@@ -19,16 +19,19 @@ enum pageflags {
 
 struct page {
     _Atomic uint64_t flags;
+    _Atomic int32_t refcount; // who owns/uses the frame
+    _Atomic int32_t mapcount; // how many page table entries map it
 
     union {
+        // free block head in the buddy allocator
         struct {
             struct list_node buddy;
             uint32_t order;
         };
     };
+} __attribute__((aligned(64)));
 
-    _Atomic int32_t refcount;
-};
+_Static_assert(sizeof(struct page) == 64, "struct page must be exactly 64 bytes");
 
 static inline void page_set(struct page* p, uint64_t mask) {
     atomic_fetch_or(&p->flags, mask);

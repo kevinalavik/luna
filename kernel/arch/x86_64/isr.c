@@ -45,6 +45,15 @@ __attribute__((noreturn)) void exception_handler(isr_frame_t* frame) {
     printf("CPU: %d\n", current_cpu()->id);
     printf(
         "Reason: %s (%d) (err=0x%x)\n", exception_names[frame->vector], frame->vector, frame->err);
+    if (frame->vector == 14) {
+        uint64_t err = frame->err;
+        printf("Fault address: 0x%.16llx (%s, %s, %s%s)\n",
+               read_cr2(),
+               (err & 1) ? "protection violation" : "page not present",
+               (err & 2) ? "write" : "read",
+               (err & 4) ? "user" : "kernel",
+               (err & 16) ? ", instruction fetch" : "");
+    }
     printf("\n");
     printf("rax=0x%.16llx rbx=0x%.16llx rcx=0x%.16llx\n", frame->rax, frame->rbx, frame->rcx);
     printf("rdx=0x%.16llx rdi=0x%.16llx rsi=0x%.16llx\n", frame->rdx, frame->rdi, frame->rsi);

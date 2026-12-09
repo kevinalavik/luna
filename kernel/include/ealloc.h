@@ -11,6 +11,7 @@ typedef struct ealloc_range {
 
 void ealloc_init(void);
 void* early_alloc(size_t bytes);
+void* early_alloc_aligned(size_t bytes, size_t align);
 
 // for the pfndb
 size_t ealloc_used_count(void);

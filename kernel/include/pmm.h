@@ -20,3 +20,4 @@ void pmm_init(void);
 struct page* alloc_pages(unsigned order);
 void free_pages(struct page* p, unsigned order);
 uintptr_t pmm_free_count(void);
+bool pmm_is_ready(void);

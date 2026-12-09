@@ -43,11 +43,12 @@ static void buddy_free(struct page* p, unsigned order) {
 
 struct page* alloc_pages(unsigned order) {
     struct page* ret = NULL;
+    uint64_t irq;
 
     if (!atomic_load(&ready) || order >= MAX_ORDER)
         return NULL;
 
-    spinlock_acquire(&pmm_lock);
+    irq = spinlock_acquire_irqsave(&pmm_lock);
 
     for (unsigned o = order; o < MAX_ORDER; o++) {
         if (list_empty(&free_list[o]))
@@ -67,12 +68,13 @@ struct page* alloc_pages(unsigned order) {
         break;
     }
 
-    spinlock_release(&pmm_lock);
+    spinlock_release_irqrestore(&pmm_lock, irq);
     return ret;
 }
 
 void free_pages(struct page* p, unsigned order) {
     bool bad = false;
+    uint64_t irq;
 
     if (!p)
         return;
@@ -82,7 +84,7 @@ void free_pages(struct page* p, unsigned order) {
         return;
     }
 
-    spinlock_acquire(&pmm_lock);
+    irq = spinlock_acquire_irqsave(&pmm_lock);
 
     if (order >= MAX_ORDER || page_buddy(p) || page_reserved(p) || atomic_load(&p->refcount) != 1) {
         bad = true;
@@ -91,16 +93,16 @@ void free_pages(struct page* p, unsigned order) {
         buddy_free(p, order);
     }
 
-    spinlock_release(&pmm_lock);
+    spinlock_release_irqrestore(&pmm_lock, irq);
 
     if (bad)
         printf("pmm: bad free of pfn %lu\n", page_to_pfn(p));
 }
 
 uintptr_t pmm_free_count(void) {
-    spinlock_acquire(&pmm_lock);
+    uint64_t irq = spinlock_acquire_irqsave(&pmm_lock);
     uintptr_t n = nr_free;
-    spinlock_release(&pmm_lock);
+    spinlock_release_irqrestore(&pmm_lock, irq);
     return n;
 }
 
@@ -179,7 +181,7 @@ void pmm_init(void) {
     ealloc_disable();
     reserve_used_ranges();
 
-    spinlock_acquire(&pmm_lock);
+    uint64_t irq = spinlock_acquire_irqsave(&pmm_lock);
 
     for (uint64_t i = 0; i < memmap->entry_count; i++) {
         struct limine_memmap_entry* e = memmap->entries[i];
@@ -198,7 +200,7 @@ void pmm_init(void) {
     }
 
     uintptr_t free_now = nr_free;
-    spinlock_release(&pmm_lock);
+    spinlock_release_irqrestore(&pmm_lock, irq);
 
     atomic_store(&ready, true);
 

@@ -24,7 +24,7 @@ typedef struct ealloc_region {
 static ealloc_region_t regions[EALLOC_MAX_REGIONS];
 static size_t region_count;
 static bool disabled;
-static spinlock_t lock = { .l = ATOMIC_FLAG_INIT };
+static spinlock_t lock = {0};
 
 void ealloc_init(void) {
     mem_init();
@@ -71,33 +71,48 @@ void ealloc_init(void) {
 }
 
 void* early_alloc(size_t bytes) {
+    return early_alloc_aligned(bytes, EALLOC_ALIGNMENT);
+}
+
+void* early_alloc_aligned(size_t bytes, size_t align) {
     if (bytes == 0)
         return NULL;
+
+    if (align < EALLOC_ALIGNMENT)
+        align = EALLOC_ALIGNMENT;
+
+    if (align & (align - 1))
+        return NULL; // not a power of two
 
     if (bytes > SIZE_MAX - (EALLOC_ALIGNMENT - 1))
         return NULL;
 
     bytes = ALIGN_UP(bytes, EALLOC_ALIGNMENT);
     void* ret = NULL;
+    bool was_disabled;
 
-    spinlock_acquire(&lock);
+    uint64_t flags = spinlock_acquire_irqsave(&lock);
+    was_disabled = disabled;
     if (!disabled) {
         for (size_t i = 0; i < region_count; i++) {
             ealloc_region_t* r = &regions[i];
 
-            if (r->cur > r->end || bytes > r->end - r->cur)
+            if (r->cur > r->end)
                 continue;
 
-            uintptr_t phys = r->cur;
-            r->cur += bytes;
+            uintptr_t phys = ALIGN_UP(r->cur, align);
 
+            if (phys < r->cur || phys > r->end || bytes > r->end - phys)
+                continue;
+
+            r->cur = phys + bytes;
             ret = phys_to_virt(phys);
             break;
         }
     }
-    spinlock_release(&lock);
+    spinlock_release_irqrestore(&lock, flags);
 
-    if (!ret && !disabled)
+    if (!ret && !was_disabled)
         printf("ealloc: allocation failed (%llu bytes)\n", bytes);
 
     return ret;
